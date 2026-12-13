@@ -1,3 +1,33 @@
+<?php
+require_once 'keuanganpribadi.php';
+session_start();
+
+if (!isset($_SESSION['keuangan']) || !($_SESSION['keuangan'] instanceof keuanganpribadi)) {
+    $_SESSION['keuangan'] = new keuanganpribadi(100000);
+}
+
+$keuangan = $_SESSION['keuangan'];
+$pesan = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $keterangan = $_POST['keterangan'] ?? '';
+    $jumlah = $_POST['jumlah'] ?? 0;
+    $jenis = $_POST['jenis'] ?? '';
+
+    if ($keuangan->tambahtransaksi($keterangan, $jumlah, $jenis)) {
+        $_SESSION['keuangan'] = $keuangan;
+        $pesan = 'tansaksi berhasil disimpan.';
+    }else {
+        $pesan = 'input tidak valid. pastikan keterangan terisi dan nominal lebih dari 0.';
+    }
+}
+
+$saldosekarang = $keuangan->getsaldo();
+$statuskeuangan = $keuangan->cekstatus();
+$total = $keuangan->gettransaksi();
+$riwayat = $keuangan -> gettransaksi();
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -9,14 +39,17 @@
 <body class="bg-light">
     <div class="container py-4">
         <h3 class="mb-3">Sistem Manajemen Keuangan Pribadi</h3>
+        <?php if ($pesan !== ''): ?>
+            <div class ="alert alert-info"><?= htmlspecialchars($pesan, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
 
         <div class="row g-3 mb-4">
             <div class="col-md-4">
                 <div class="card">
                     <div class="card-body">
                         <small>Saldo Saat Ini</small>
-                        <h5>Rp 100.000</h5>
-                        <span class="badge bg-success">Saldo Aman</span>
+                        <h5>Rp <?= number_format($saldosekarang, 0, ',', '.') ?></h5>
+                        <span class="badge <?= $saldosekarang >= 0 ? 'bg-success' : 'bg-danger' ?> "><?= htmlspecialchars($statuskeuangan, ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                 </div>
             </div>

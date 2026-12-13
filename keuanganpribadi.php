@@ -73,7 +73,7 @@ class keuanganpribadi
 
         foreach ($this->transaksi as $item) {
             if ($item['jenis'] === 'masuk') {
-                $tatol['masuk'] += $item ['jumlah'];
+                $total['masuk'] += $item ['jumlah'];
             } elseif ($item['jenis'] === 'keluar') {
                 $total['keluar'] += $item['jumlah'];
             }

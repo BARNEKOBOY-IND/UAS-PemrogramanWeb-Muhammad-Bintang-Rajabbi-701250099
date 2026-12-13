@@ -24,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $saldosekarang = $keuangan->getsaldo();
 $statuskeuangan = $keuangan->cekstatus();
-$total = $keuangan->gettransaksi();
+$total = $keuangan->hitungtotal();
 $riwayat = $keuangan -> gettransaksi();
 ?>
 
@@ -58,7 +58,7 @@ $riwayat = $keuangan -> gettransaksi();
                 <div class="card">
                     <div class="card-body">
                         <small>Total Pemasukan</small>
-                        <h5 class="text-success">Rp 0</h5>
+                        <h5 class="text-success">Rp <?= number_format($total['masuk'], 0, ',', '.') ?></h5>
                     </div>
                 </div>
             </div>
@@ -67,7 +67,7 @@ $riwayat = $keuangan -> gettransaksi();
                 <div class="card">
                     <div class="card-body">
                         <small>Total Pengeluaran</small>
-                        <h5 class="text-danger">Rp 0</h5>
+                        <h5 class="text-danger">Rp <?= number_format($total['keluar'], 0, ',', '.') ?></h5>
                     </div>
                 </div>
             </div>
@@ -97,4 +97,45 @@ $riwayat = $keuangan -> gettransaksi();
                         </div>
                     </div>
 
-                    <div class="mt-
+                    <div class="mt-3">
+                        <button type="submit" class="btn btn-primary">Simpan Transaksi</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Riwayat Transaksi</div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Keterangan</th>
+                                <th>Jenis</th>
+                                <th>Jumlah</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php if (empty($riwayat)): ?>
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">belum ada transaksi tercatat.</td>
+                                </tr>
+                            <?php else: ?>
+                                <?php $no =1; ?>
+                                <?php foreach ($riwayat as $item): ?>
+                                    <tr>
+                                        <td><?= $no++ ?></td>
+                                        <td><?= htmlspecialchars($item['keterangan'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td><?= htmlspecialchars($item['label_jenis'], ENT_QUOTES, 'UTF-8') ?></td>
+                                        <td>Rp <?= number_format($item['jumlah'], 0, ',', '.') ?></td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>

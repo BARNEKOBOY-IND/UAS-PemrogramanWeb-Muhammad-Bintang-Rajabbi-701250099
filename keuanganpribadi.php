@@ -66,7 +66,7 @@ class keuanganpribadi
     }
     public function hitungtotal()
     {
-        $tatol = [
+        $total = [
             'masuk' => 0,
             'keluar'=> 0
         ];
